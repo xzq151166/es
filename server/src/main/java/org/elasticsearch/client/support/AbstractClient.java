@@ -395,7 +395,7 @@ public abstract class AbstractClient implements Client {
     @Override
     public final <Request extends ActionRequest, Response extends ActionResponse> void execute(
         ActionType<Response> action, Request request, ActionListener<Response> listener) {
-        listener = threadedWrapper.wrap(listener);
+        listener = threadedWrapper.wrap(listener);//todo [请求跟踪8.3] 为监听器包装线程池
         doExecute(action, request, listener);
     }
 

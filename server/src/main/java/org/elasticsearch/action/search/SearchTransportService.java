@@ -310,7 +310,7 @@ public class SearchTransportService {
 
         transportService.registerRequestHandler(QUERY_ACTION_NAME, ThreadPool.Names.SAME, ShardSearchRequest::new,
             (request, channel, task) -> {
-                searchService.executeQueryPhase(request, (SearchShardTask) task,
+                searchService.executeQueryPhase(request, (SearchShardTask) task,//todo [QueryPhase0]基于TransportSearchAction，RestSearchAction 的请求最终会流转到此 handler 来进行处理，searchService 是幕后提供服务的核心类
                     new ChannelActionListener<>(channel, QUERY_ACTION_NAME, request));
             });
         TransportActionProxy.registerProxyActionWithDynamicResponseType(transportService, QUERY_ACTION_NAME,

@@ -69,7 +69,7 @@ public class NodeClient extends AbstractClient {
     public <Request extends ActionRequest, Response extends ActionResponse>
     void doExecute(ActionType<Response> action, Request request, ActionListener<Response> listener) {
         // Discard the task because the Client interface doesn't use it.
-        executeLocally(action, request, listener);
+        executeLocally(action, request, listener);// todo [请求跟踪8.4] 然后请求不可避免的来到了 NodeClient 的 executeLocally 方法里，这也是主线所有 Request 必然要经过的方法
     }
 
     /**
@@ -80,7 +80,7 @@ public class NodeClient extends AbstractClient {
     public <    Request extends ActionRequest,
                 Response extends ActionResponse
             > Task executeLocally(ActionType<Response> action, Request request, ActionListener<Response> listener) {
-        return transportAction(action).execute(request, listener);
+        return transportAction(action).execute(request, listener);//todo [请求跟踪8.5] 在 NodeClient 的逻辑中可以非常清晰地总结出来，es 的响应套路就是，request 请求进来后，RestController 首先承接，然后 dispath 到相应的 RestAction，而流转到 NodeClient 后又会被移交到后端的 TransportAction 中，也就是 RestController->RestAction->TransportAction 三连，逻辑主要承载在 TransportAction 中，从命名也能理解 TransportsAction 就是一定涉及到后端通讯的 Action，跟分片，节点等数据的对策密不可分
     }
 
     /**

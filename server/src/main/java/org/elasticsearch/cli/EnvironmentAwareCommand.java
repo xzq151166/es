@@ -83,7 +83,7 @@ public abstract class EnvironmentAwareCommand extends Command {
         putSystemPropertyIfSettingIsMissing(settings, "path.home", "es.path.home");
         putSystemPropertyIfSettingIsMissing(settings, "path.logs", "es.path.logs");
 
-        execute(terminal, options, createEnv(settings));
+        execute(terminal, options, createEnv(settings));//todo [启动1]从入口转移到 execute 方法中
     }
 
     /** Create an {@link Environment} for the command to use. Overrideable for tests. */

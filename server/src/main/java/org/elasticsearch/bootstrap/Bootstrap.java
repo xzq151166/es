@@ -209,7 +209,7 @@ final class Bootstrap {
         try {
             // look for jar hell
             final Logger logger = LogManager.getLogger(JarHell.class);
-            JarHell.checkJarHell(logger::debug);
+            JarHell.checkJarHell(logger::debug);//todo [启动4.1]检查 jar 包依赖问题，这里耗费相当长的时间，也可以注释掉
         } catch (IOException | URISyntaxException e) {
             throw new BootstrapException(e);
         }
@@ -218,13 +218,13 @@ final class Bootstrap {
         IfConfig.logIfNecessary();
 
         // install SM after natives, shutdown hooks, etc.
-        try {
+        try {// todo [启动4.2]这里是安全检查，es 是一个非常严格的数据库应用，安全方面实现了很多繁琐的功能，这里本地最好注释掉，不然可能起不来
             Security.configure(environment, BootstrapSettings.SECURITY_FILTER_BAD_DEFAULTS_SETTING.get(settings));
         } catch (IOException | NoSuchAlgorithmException e) {
             throw new BootstrapException(e);
         }
 
-        node = new Node(environment) {
+        node = new Node(environment) {//todo  [启动4.3]创建一个 node，这一步相当重要，也是启动主要消耗资源的地方，会分配非常多的组件和插件
             @Override
             protected void validateNodeBeforeAcceptingRequests(
                 final BootstrapContext context,
@@ -390,7 +390,7 @@ final class Bootstrap {
             // setDefaultUncaughtExceptionHandler
             Thread.setDefaultUncaughtExceptionHandler(new ElasticsearchUncaughtExceptionHandler());
 
-            INSTANCE.setup(true, environment);
+            INSTANCE.setup(true, environment);// todo [启动4]setup 启动实例，这里面比较重要
 
             try {
                 // any secure settings must be read during node construction

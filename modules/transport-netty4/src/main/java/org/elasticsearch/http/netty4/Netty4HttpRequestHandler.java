@@ -51,7 +51,7 @@ class Netty4HttpRequestHandler extends SimpleChannelInboundHandler<HttpPipelined
                     serverTransport.incomingRequestError(httpRequest, channel, (Exception) cause);
                 }
             } else {
-                serverTransport.incomingRequest(httpRequest, channel);
+                serverTransport.incomingRequest(httpRequest, channel);//todo [请求跟踪5]倒退一下，看一下 netty 的 HttpRequestHandler 实现，就是覆写了 SimpleChannelInboundHandler 类的 channelRead0 方法来实现的
             }
             success = true;
         } finally {

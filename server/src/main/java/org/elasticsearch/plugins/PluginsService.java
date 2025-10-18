@@ -160,7 +160,7 @@ public class PluginsService {
             }
         }
 
-        List<Tuple<PluginInfo, Plugin>> loaded = loadBundles(seenBundles);
+        List<Tuple<PluginInfo, Plugin>> loaded = loadBundles(seenBundles);//todo [启动4.3.2]加载插件包，这里可以理解为是加载 modules 和 plugins 下面的 jar 包资源，至于 plugins 和 modules 的区别，你可以认为官方吸纳比较成熟或者复用性很强的 plugin 成为 module，module 是 es 官方提供的，plugin 更侧重于用户自身提供
         pluginsLoaded.addAll(loaded);
 
         this.info = new PluginsAndModules(pluginsList, modulesList);
@@ -542,18 +542,18 @@ public class PluginsService {
         }
 
         // create a child to load the plugin in this bundle
-        ClassLoader parentLoader = PluginLoaderIndirection.createLoader(getClass().getClassLoader(), extendedLoaders);
+        ClassLoader parentLoader = PluginLoaderIndirection.createLoader(getClass().getClassLoader(), extendedLoaders);//todo [启动4.3.3]创造一个超级 classLoader，也可以认为是一个 classLoader 的复合体，可以扫描所有插件以及主 classLoader 的 lucenespi
         ClassLoader loader = URLClassLoader.newInstance(bundle.urls.toArray(new URL[0]), parentLoader);
 
         // reload SPI with any new services from the plugin
-        reloadLuceneSPI(loader);
+        reloadLuceneSPI(loader);//todo [启动4.3.4]超级重要的核心 LuceneSPI 加载，专为 Lucene 打造了一个可兼容不同版本的体系，这里非常讲究，利用类加载器的性质进行隔离，这里需要相当理解一下为何要这样设计，以及 classLoader 的实现原理，它这个 classLoader 是自定义的 classLoader，综合了所有的插件和 moudles、以及主 classLoader 形成的一个超级 ClassLoader，目前就是可以兼容所有插件和主项目的 lucenespi 版本
         for (String extendedPluginName : bundle.plugin.getExtendedPlugins()) {
             // note: already asserted above that extended plugins are loaded and extensible
             ExtensiblePlugin.class.cast(loaded.get(extendedPluginName)).reloadSPI(loader);
         }
 
         Class<? extends Plugin> pluginClass = loadPluginClass(bundle.plugin.getClassname(), loader);
-        Plugin plugin = loadPlugin(pluginClass, settings, configPath);
+        Plugin plugin = loadPlugin(pluginClass, settings, configPath);//todo [启动4.3.5]利用反射执行加载插件
         loaded.put(name, plugin);
         return plugin;
     }
@@ -567,11 +567,11 @@ public class PluginsService {
         // do NOT change the order of these method calls!
 
         // Codecs:
-        PostingsFormat.reloadPostingsFormats(loader);
+        PostingsFormat.reloadPostingsFormats(loader);//todo [启动4.3.4.1]加载倒排索引、DocValue，编解码序列化等 spi
         DocValuesFormat.reloadDocValuesFormats(loader);
         Codec.reloadCodecs(loader);
         // Analysis:
-        CharFilterFactory.reloadCharFilters(loader);
+        CharFilterFactory.reloadCharFilters(loader);//todo [启动4.3.4.2]加载分析器相关组件，比如分词器、term 过滤器、字符过滤器等核心组件 spi
         TokenFilterFactory.reloadTokenFilters(loader);
         TokenizerFactory.reloadTokenizers(loader);
     }

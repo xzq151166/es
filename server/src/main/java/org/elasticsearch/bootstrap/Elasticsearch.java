@@ -89,7 +89,7 @@ class Elasticsearch extends EnvironmentAwareCommand {
         });
         LogConfigurator.registerErrorListener();
         final Elasticsearch elasticsearch = new Elasticsearch();
-        int status = main(args, elasticsearch, Terminal.DEFAULT);
+        int status = main(args, elasticsearch, Terminal.DEFAULT);// todo [启动0]main入口
         if (status != ExitCodes.OK) {
             final String basePath = System.getProperty("es.logs.base_path");
             // It's possible to fail before logging has been configured, in which case there's no point
@@ -158,7 +158,7 @@ class Elasticsearch extends EnvironmentAwareCommand {
         }
 
         try {
-            init(daemonize, pidFile, quiet, env);
+            init(daemonize, pidFile, quiet, env);//todo  [启动2]最后回到了 Elasticsearch 的 execute 方法，执行 init 操作
         } catch (NodeValidationException e) {
             throw new UserException(ExitCodes.CONFIG, e.getMessage());
         }

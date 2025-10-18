@@ -60,7 +60,7 @@ public abstract class TransportAction<Request extends ActionRequest, Response ex
          * task. That just seems like too many objects. Thus the two versions of
          * this method.
          */
-        Task task = taskManager.register("transport", actionName, request);
+        Task task = taskManager.register("transport", actionName, request);//todo [请求跟踪 8.6.1] 所有有经过 TransportAction 的请求都会被注册到 taskManager 中，这个在后面的集群任务中可以查看
         execute(task, request, new ActionListener<Response>() {
             @Override
             public void onResponse(Response response) {
@@ -126,7 +126,7 @@ public abstract class TransportAction<Request extends ActionRequest, Response ex
         }
 
         RequestFilterChain<Request, Response> requestFilterChain = new RequestFilterChain<>(this, logger);
-        requestFilterChain.proceed(task, actionName, request, listener);
+        requestFilterChain.proceed(task, actionName, request, listener);//todo [请求跟踪8.6.3]这里有一个非常重要的步骤，就是请求链，可以开发一些类似插件的功能，比如鉴权、附加属性、风控等等
     }
 
     protected abstract void doExecute(Task task, Request request, ActionListener<Response> listener);
@@ -150,7 +150,7 @@ public abstract class TransportAction<Request extends ActionRequest, Response ex
                 if (i < this.action.filters.length) {
                     this.action.filters[i].apply(task, actionName, request, listener, this);
                 } else if (i == this.action.filters.length) {
-                    this.action.doExecute(task, request, listener);
+                    this.action.doExecute(task, request, listener);//todo  [请求跟踪8.6.4]只有通过了所有的 filterChain 执行，后，才会真正流转到 doExecute 来
                 } else {
                     listener.onFailure(new IllegalStateException("proceed was called too many times"));
                 }

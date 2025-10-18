@@ -437,7 +437,7 @@ public class ActionModule extends AbstractModule {
         this.settingsFilter = settingsFilter;
         this.actionPlugins = actionPlugins;
         this.clusterService = clusterService;
-        actions = setupActions(actionPlugins);
+        actions = setupActions(actionPlugins);//todo [请求跟踪 8.6] 这里是注册 ActionType 和 TransportAction 的映射关系
         actionFilters = setupActionFilters(actionPlugins);
         autoCreateIndex = transportClient ? null : new AutoCreateIndex(settings, clusterSettings, indexNameExpressionResolver);
         destructiveOperations = new DestructiveOperations(settings, clusterSettings);
@@ -574,7 +574,7 @@ public class ActionModule extends AbstractModule {
                 TransportShardMultiGetAction.class);
         actions.register(BulkAction.INSTANCE, TransportBulkAction.class,
                 TransportShardBulkAction.class);
-        actions.register(SearchAction.INSTANCE, TransportSearchAction.class);
+        actions.register(SearchAction.INSTANCE, TransportSearchAction.class);//todo [请求跟踪 8.6.2] 顺藤瓜找到 SearchAction.INSTANCE 对应的 TransportSearchAction，主要的核心逻辑就是 TransportSearchAction 在承载
         actions.register(SearchScrollAction.INSTANCE, TransportSearchScrollAction.class);
         actions.register(MultiSearchAction.INSTANCE, TransportMultiSearchAction.class);
         actions.register(ExplainAction.INSTANCE, TransportExplainAction.class);
@@ -715,7 +715,7 @@ public class ActionModule extends AbstractModule {
         registerHandler.accept(new RestBulkAction(settings));
         registerHandler.accept(new RestUpdateAction());
 
-        registerHandler.accept(new RestSearchAction());
+        registerHandler.accept(new RestSearchAction());//todo [请求跟踪0]以RestSearchAction 为例进行研究
         registerHandler.accept(new RestSearchScrollAction());
         registerHandler.accept(new RestClearScrollAction());
         registerHandler.accept(new RestMultiSearchAction(settings));
@@ -777,7 +777,7 @@ public class ActionModule extends AbstractModule {
         registerHandler.accept(new RestRepositoriesAction());
         registerHandler.accept(new RestSnapshotAction());
         registerHandler.accept(new RestTemplatesAction());
-        for (ActionPlugin plugin : actionPlugins) {
+        for (ActionPlugin plugin : actionPlugins) {//[启动4.9.1] 注册插件里面的handles
             for (RestHandler handler : plugin.getRestHandlers(settings, restController, clusterSettings, indexScopedSettings,
                     settingsFilter, indexNameExpressionResolver, nodesInCluster)) {
                 registerHandler.accept(handler);

@@ -148,7 +148,7 @@ public class QueryPhase implements SearchPhase {
         // request, preProcess is called on the DFS phase phase, this is why we pre-process them
         // here to make sure it happens during the QUERY phase
         aggregationPhase.preProcess(searchContext);
-        boolean rescore = executeInternal(searchContext);
+        boolean rescore = executeInternal(searchContext);//todo [QueryPhase4]到达query主流程，这里代码每一行基本都是精髓，这个 executeInternal 就是执行搜索检索的主要核心方法入口
 
         if (rescore) { // only if we do a regular search
             rescorePhase.execute(searchContext);
@@ -296,7 +296,7 @@ public class QueryPhase implements SearchPhase {
                 if (sortAndFormatsForRewrittenNumericSort!=null && collectors.size()==0 && searchContext.getProfilers()==null) {
                     shouldRescore = searchWithCollectorManager(searchContext, searcher, query, leafSorter, timeoutSet);
                 } else {
-                    shouldRescore = searchWithCollector(searchContext, searcher, query, collectors, hasFilterCollector, timeoutSet);
+                    shouldRescore = searchWithCollector(searchContext, searcher, query, collectors, hasFilterCollector, timeoutSet);//todo [QueryPhase5]searchWithCollector，收集匹配结果
                 }
 
                 // if we rewrote numeric long or date sort, restore fieldDocs based on the original sort
@@ -341,7 +341,7 @@ public class QueryPhase implements SearchPhase {
         }
         QuerySearchResult queryResult = searchContext.queryResult();
         try {
-            searcher.search(query, queryCollector);
+            searcher.search(query, queryCollector);//todo [QueryPhase6]lucene 的入口，ContextIndexSearcher 是 es 对 lucene 的一层包装
         } catch (EarlyTerminatingCollector.EarlyTerminationException e) {
             queryResult.terminatedEarly(true);
         } catch (TimeExceededException e) {

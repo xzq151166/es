@@ -91,7 +91,7 @@ public abstract class BaseRestHandler implements RestHandler {
     @Override
     public final void handleRequest(RestRequest request, RestChannel channel, NodeClient client) throws Exception {
         // prepare the request for execution; has the side effect of touching the request parameters
-        final RestChannelConsumer action = prepareRequest(request, client);
+        final RestChannelConsumer action = prepareRequest(request, client);//todo [请求跟踪8] 主线中，一定有一环是交由每个 restAction 去自定义自身的响应逻辑的模板接口，也就是 prepareRequest 方法，每个 Action 都会实现它，这个会返回一个 RestChannelConsumer 作为一个函数表达式，以便后面惰性执行。这个 RestChannelConsumer 是承载核心逻辑的主要对象，需要深刻研究
 
         // validate unconsumed params, but we must exclude params used to format the response
         // use a sorted set so the unconsumed parameters appear in a reliable sorted order
@@ -112,7 +112,7 @@ public abstract class BaseRestHandler implements RestHandler {
 
         usageCount.increment();
         // execute the action
-        action.accept(channel);
+        action.accept(channel);//todo [请求跟踪9]RestChannelConsumer 惰性执行
     }
 
     protected final String unrecognized(

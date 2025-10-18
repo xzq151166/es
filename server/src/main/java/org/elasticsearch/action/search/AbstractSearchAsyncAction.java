@@ -166,7 +166,7 @@ abstract class AbstractSearchAsyncAction<Result extends SearchPhaseResult> exten
                 ShardSearchFailure.EMPTY_ARRAY, clusters));
             return;
         }
-        executePhase(this);
+        executePhase(this);//todo [请求跟踪 8.13] 开始两阶段搜索执行，第一阶段是 query，也就是在 lucene 中把倒排索引、docValue 匹配的数据 id（lucene 的文档 id？）进行召回，然后回到协调节点进行分数排序，得到 topN 的数据后再次分发到每个分片中进行详情填充，最终返回客户端
     }
 
     @Override
@@ -199,7 +199,7 @@ abstract class AbstractSearchAsyncAction<Result extends SearchPhaseResult> exten
             for (int index = 0; index < shardsIts.size(); index++) {
                 final SearchShardIterator shardRoutings = shardsIts.get(index);
                 assert shardRoutings.skip() == false;
-                performPhaseOnShard(index, shardRoutings, shardRoutings.nextOrNull());
+                performPhaseOnShard(index, shardRoutings, shardRoutings.nextOrNull());//todo  [请求跟踪 8.14] 分片上挨个执行
             }
         }
     }
@@ -471,7 +471,7 @@ abstract class AbstractSearchAsyncAction<Result extends SearchPhaseResult> exten
         assert result.getShardIndex() != -1 : "shard index is not set";
         assert result.getSearchShardTarget() != null : "search shard target must not be null";
         successfulOps.incrementAndGet();
-        results.consumeResult(result);
+        results.consumeResult(result);//todo [请求跟踪 8.16] 整合得到的 fetch 的结果，这个 result 是理解这逻辑的关键，在创建 SearchAsyncAction 的时候，会根据分片数量来设置它的初始化大小
         hasShardResponse.set(true);
         if (logger.isTraceEnabled()) {
             logger.trace("got first-phase result from {}", result != null ? result.getSearchShardTarget() : null);
@@ -500,7 +500,7 @@ abstract class AbstractSearchAsyncAction<Result extends SearchPhaseResult> exten
         }
         final int xTotalOps = totalOps.addAndGet(remainingOpsOnIterator);
         if (xTotalOps == expectedTotalOps) {
-            onPhaseDone();
+            onPhaseDone();//todo [请求跟踪 8.20] 如果数量符合预期，说明 query 阶段完美结束，开始进行下一阶段，也就是所谓的 fetch 阶段，这个阶段没有那么复杂，只是根据检索的 id 获取详情进行填充
         } else if (xTotalOps > expectedTotalOps) {
             throw new AssertionError("unexpected higher total ops [" + xTotalOps + "] compared to expected ["
                 + expectedTotalOps + "]");
@@ -577,7 +577,7 @@ abstract class AbstractSearchAsyncAction<Result extends SearchPhaseResult> exten
      * @see #onShardResult(SearchPhaseResult, SearchShardIterator)
      */
     final void onPhaseDone() {  // as a tribute to @kimchy aka. finishHim()
-        executeNextPhase(this, getNextPhase(results, this));
+        executeNextPhase(this, getNextPhase(results, this));//todo  [请求跟踪 8.21] 执行 fetch 阶段，首先会获取阶段对象，这里获取到的是 FetchSearchPhase 对象
     }
 
     @Override

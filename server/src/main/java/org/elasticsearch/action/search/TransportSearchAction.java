@@ -210,7 +210,7 @@ public class TransportSearchAction extends HandledTransportAction<SearchRequest,
                 searchRequest.indices(), idx -> indexNameExpressionResolver.hasIndexOrAlias(idx, clusterState));
             OriginalIndices localIndices = remoteClusterIndices.remove(RemoteClusterAware.LOCAL_CLUSTER_GROUP_KEY);
             if (remoteClusterIndices.isEmpty()) {
-                executeLocalSearch(task, timeProvider, searchRequest, localIndices, clusterState, listener);
+                executeLocalSearch(task, timeProvider, searchRequest, localIndices, clusterState, listener);//todo [请求跟踪 8.7] 如果没有远程集群索引，也就说，只有本节点有数据，我觉得如果只是单索引，多节点，应该也是走这个分支？就比如现在线上的 es？事实上如果是远程分片搜索，请求也必然是走到这个方法中来，只不过是跨了一层网络而已
             } else {
                 if (shouldMinimizeRoundtrips(searchRequest)) {
                     ccsRemoteReduce(searchRequest, localIndices, remoteClusterIndices, timeProvider,
@@ -218,7 +218,7 @@ public class TransportSearchAction extends HandledTransportAction<SearchRequest,
                             remoteClusterService, threadPool, listener,
                             (r, l) -> executeLocalSearch(task, timeProvider, r, localIndices, clusterState, l));
                 } else {
-                    AtomicInteger skippedClusters = new AtomicInteger(0);
+                    AtomicInteger skippedClusters = new AtomicInteger(0);//todo [请求跟踪 8.8] 典型的跨网络分片搜索，最终会走到每个节点分片的 executeLocalSearch 中来，所以最后的核心逻辑依然是存在于 executeLocalSearch
                     collectSearchShards(searchRequest.indicesOptions(), searchRequest.preference(), searchRequest.routing(),
                         skippedClusters, remoteClusterIndices, remoteClusterService, threadPool,
                         ActionListener.wrap(
@@ -514,7 +514,7 @@ public class TransportSearchAction extends HandledTransportAction<SearchRequest,
         BiFunction<String, String, Transport.Connection> connectionLookup = buildConnectionLookup(searchRequest.getLocalClusterAlias(),
             nodes::get, remoteConnections, searchTransportService::getConnection);
         boolean preFilterSearchShards = shouldPreFilterSearchShards(clusterState, searchRequest, indices, shardIterators.size());
-        searchAsyncAction(task, searchRequest, shardIterators, timeProvider, connectionLookup, clusterState,
+        searchAsyncAction(task, searchRequest, shardIterators, timeProvider, connectionLookup, clusterState,//todo [请求跟踪 8.9] 异步搜索发起，这里另起线程
             Collections.unmodifiableMap(aliasFilter), concreteIndexBoosts, routingMap, listener, preFilterSearchShards, clusters).start();
     }
 
@@ -591,7 +591,7 @@ public class TransportSearchAction extends HandledTransportAction<SearchRequest,
                                                         SearchResponse.Clusters clusters) {
         Executor executor = threadPool.executor(ThreadPool.Names.SEARCH);
         if (preFilter) {
-            return new CanMatchPreFilterSearchPhase(logger, searchTransportService, connectionLookup,
+            return new CanMatchPreFilterSearchPhase(logger, searchTransportService, connectionLookup,//todo [请求跟踪 8.10] 先看是否需要先进行过滤，然后在进行 search
                 aliasFilter, concreteIndexBoosts, indexRoutings, executor, searchRequest, listener, shardIterators,
                 timeProvider, clusterState, task, (iter) -> {
                 AbstractSearchAsyncAction<? extends SearchPhaseResult> action = searchAsyncAction(
@@ -617,12 +617,12 @@ public class TransportSearchAction extends HandledTransportAction<SearchRequest,
         } else {
             AbstractSearchAsyncAction<? extends SearchPhaseResult> searchAsyncAction;
             switch (searchRequest.searchType()) {
-                case DFS_QUERY_THEN_FETCH:
+                case DFS_QUERY_THEN_FETCH://todo [请求跟踪 8.11] DFS 搜索，相对于普通的 QueryThenSearch，需要提前进行 term 的计算 dfs，这导致会比普通搜索模式更加损耗性能，因为多了全局 dfs 阶段，普通的模式是每个分片内部进行本地 dfs，全局 dfs 好处是，排序分数计算的更加精准
                     searchAsyncAction = new SearchDfsQueryThenFetchAsyncAction(logger, searchTransportService, connectionLookup,
                         aliasFilter, concreteIndexBoosts, indexRoutings, searchPhaseController, executor, searchRequest, listener,
                         shardIterators, timeProvider, clusterState, task, clusters);
                     break;
-                case QUERY_THEN_FETCH:
+                case QUERY_THEN_FETCH://todo  [请求跟踪 8.12] 普通的 querThenFetch，这个是搜索逻辑核心方法，它不需要进行全局 DFS，每个 dfs 分数都是每个分片本地计算出来的
                     searchAsyncAction = new SearchQueryThenFetchAsyncAction(logger, searchTransportService, connectionLookup,
                         aliasFilter, concreteIndexBoosts, indexRoutings, searchPhaseController, executor, searchRequest, listener,
                         shardIterators, timeProvider, clusterState, task, clusters);

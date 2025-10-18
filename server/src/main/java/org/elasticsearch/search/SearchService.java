@@ -392,7 +392,7 @@ public class SearchService extends AbstractLifecycleComponent implements IndexEv
                     }
                 }
                 // fork the execution in the search thread pool
-                runAsync(shard, () -> executeQueryPhase(orig, task), listener);
+                runAsync(shard, () -> executeQueryPhase(orig, task), listener);//todo [QueryPhase1]异步执行 query，核心方法 executeQueryPhase
             }
 
             @Override
@@ -431,7 +431,7 @@ public class SearchService extends AbstractLifecycleComponent implements IndexEv
             final long afterQueryTime;
             try (SearchOperationListenerExecutor executor = new SearchOperationListenerExecutor(context)) {
                 contextProcessing(context);
-                loadOrExecuteQueryPhase(request, context);
+                loadOrExecuteQueryPhase(request, context);//todo [QueryPhase2]核心queryPhase阶段，这里会接触到 lucene 底层
                 if (context.queryResult().hasSearchContext() == false && context.scrollContext() == null) {
                     freeContext(context.id());
                 } else {
@@ -439,7 +439,7 @@ public class SearchService extends AbstractLifecycleComponent implements IndexEv
                 }
                 afterQueryTime = executor.success();
             }
-            if (request.numberOfShards() == 1) {
+            if (request.numberOfShards() == 1) {//todo [QueryPhase3]这里顺带说一嘴，如果 request 只要求查询一个分片的数据，那么现在就可以直接进行 fetch 了，这样可以省去一次 fetch 的网络和序列化的时间
                 return executeFetchPhase(context, afterQueryTime);
             }
             return context.queryResult();

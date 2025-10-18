@@ -159,7 +159,7 @@ public class RestController implements HttpServerTransport.Dispatcher {
      * and {@code path} combinations.
      */
     public void registerHandler(final RestHandler restHandler) {
-        restHandler.routes().forEach(route -> registerHandler(route.getMethod(), route.getPath(), restHandler));
+        restHandler.routes().forEach(route -> registerHandler(route.getMethod(), route.getPath(), restHandler));//todo  [请求跟踪2] 每个restHandler 都会把自己的 routes 注册到 restController 中来，restController 理论上会作为分发功能看来把请求交给对应的 Action
         restHandler.deprecatedRoutes().forEach(route ->
             registerAsDeprecatedHandler(route.getMethod(), route.getPath(), restHandler, route.getDeprecationMessage()));
         restHandler.replacedRoutes().forEach(route -> registerWithDeprecatedHandler(route.getMethod(), route.getPath(),
@@ -173,7 +173,7 @@ public class RestController implements HttpServerTransport.Dispatcher {
             return;
         }
         try {
-            tryAllHandlers(request, channel, threadContext);
+            tryAllHandlers(request, channel, threadContext);//todo [请求跟踪4]很显然，客户端的请求是从 netty 的进来，然后就被 RestController 的 dispathRequest 的方法处理映射关系，并且找到对应的 Action 的
         } catch (Exception e) {
             try {
                 channel.sendResponse(new BytesRestResponse(channel, e));
@@ -233,7 +233,7 @@ public class RestController implements HttpServerTransport.Dispatcher {
             if (handler.allowsUnsafeBuffers() == false) {
                 request.ensureSafeBuffers();
             }
-            handler.handleRequest(request, responseChannel, client);
+            handler.handleRequest(request, responseChannel, client);//todo [请求跟踪7]主线入口，从这里可以看出，handleRequest 方法传入的是 NodecClient 实例，这说明，NodeClient 承载了所有经过 RestController 的 request，不管是业务 request 还是管理的 request
         } catch (Exception e) {
             responseChannel.sendResponse(new BytesRestResponse(responseChannel, e));
         }
@@ -315,7 +315,7 @@ public class RestController implements HttpServerTransport.Dispatcher {
                       return;
                   }
                 } else {
-                    dispatchRequest(request, channel, handler);
+                    dispatchRequest(request, channel, handler);// [请求跟踪6] 回到dispatch主线
                     return;
                 }
             }

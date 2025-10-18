@@ -513,7 +513,7 @@ public final class SearchPhaseController {
         final SearchProfileShardResults shardResults = profileResults.isEmpty() ? null : new SearchProfileShardResults(profileResults);
         final SortedTopDocs sortedTopDocs = sortDocs(isScrollRequest, queryResults, bufferedTopDocs, topDocsStats, from, size,
             reducedCompletionSuggestions);
-        final TotalHits totalHits = topDocsStats.getTotalHits();
+        final TotalHits totalHits = topDocsStats.getTotalHits();//todo [请求跟踪 8.19] 在这里最后组装搜索结果，这个链条确实比较复杂
         return new ReducedQueryPhase(totalHits, topDocsStats.fetchHits, topDocsStats.getMaxScore(),
             topDocsStats.timedOut, topDocsStats.terminatedEarly, reducedSuggest, aggregations, shardResults, sortedTopDocs,
             firstResult.sortValueFormats(), numReducePhases, size, from, false);
@@ -781,7 +781,7 @@ public final class SearchPhaseController {
             @Override
             ReducedQueryPhase reduce() {
                 List<SearchPhaseResult> resultList = results.asList();
-                final ReducedQueryPhase reducePhase =
+                final ReducedQueryPhase reducePhase =//todo  [请求跟踪 8.18] result 承接器最重要的 reduce 方法会整合整个搜索所有分片的搜索结果
                     reducedQueryPhase(resultList, isScrollRequest, trackTotalHitsUpTo, aggReduceContextBuilder, request.isFinalReduce());
                 listener.notifyFinalReduce(SearchProgressListener.buildSearchShards(resultList),
                     reducePhase.totalHits, reducePhase.aggregations, reducePhase.numReducePhases);

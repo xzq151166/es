@@ -82,7 +82,7 @@ public class RestSearchAction extends BaseRestHandler {
     }
 
     @Override
-    public List<Route> routes() {
+    public List<Route> routes() {//todo [请求跟踪1]从routes 方法中可以看出以下路径都会匹配到这个 Action 中来
         return unmodifiableList(asList(
             new Route(GET, "/_search"),
             new Route(POST, "/_search"),
@@ -95,7 +95,7 @@ public class RestSearchAction extends BaseRestHandler {
 
     @Override
     public RestChannelConsumer prepareRequest(final RestRequest request, final NodeClient client) throws IOException {
-        SearchRequest searchRequest = new SearchRequest();
+        SearchRequest searchRequest = new SearchRequest();//todo [请求跟踪8.1] 从这里可以看出，所有的 RestAction 只需要进入到 prepareRequest 中，便可以看到其核心逻辑，快速定位
         /*
          * We have to pull out the call to `source().size(size)` because
          * _update_by_query and _delete_by_query uses this same parsing
@@ -114,7 +114,7 @@ public class RestSearchAction extends BaseRestHandler {
 
         return channel -> {
             RestCancellableNodeClient cancelClient = new RestCancellableNodeClient(client, request.getHttpChannel());
-            cancelClient.execute(SearchAction.INSTANCE, searchRequest, new RestStatusToXContentListener<>(channel));
+            cancelClient.execute(SearchAction.INSTANCE, searchRequest, new RestStatusToXContentListener<>(channel));// todo [请求跟踪8.2] RestSearchAction 的核心执行逻辑，这个 client.execute 也是一个非常内聚的核心模板方法，其归属于 AbstractClient，复用程度相当高，这里的 SearchAction.INSTANCE 就是关联 TransportAction 的 key
         };
     }
 

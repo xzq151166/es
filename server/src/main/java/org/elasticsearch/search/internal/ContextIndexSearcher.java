@@ -164,7 +164,7 @@ public class ContextIndexSearcher extends IndexSearcher {
         final List<Collector> collectors = new ArrayList<>(leaves.size());
         for (LeafReaderContext ctx : leaves) {
             final Collector collector = manager.newCollector();
-            searchLeaf(ctx, weight, collector);
+            searchLeaf(ctx, weight, collector);//todo [QueryPhase7]从这里开始就是 lucene 的代码了，searchLeaf 就是代表 lucene 的一个 sengment 的上下文匹配
             collectors.add(collector);
         }
         TopFieldDocs mergedTopDocs = (TopFieldDocs) manager.reduce(collectors);

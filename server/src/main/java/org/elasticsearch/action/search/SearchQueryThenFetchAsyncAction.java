@@ -62,7 +62,7 @@ class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<SearchPh
                                     ClusterState clusterState, SearchTask task, SearchResponse.Clusters clusters) {
         super("query", logger, searchTransportService, nodeIdToConnection, aliasFilter, concreteIndexBoosts, indexRoutings,
                 executor, request, listener, shardsIts, timeProvider, clusterState, task,
-                searchPhaseController.newSearchPhaseResults(task.getProgressListener(), request, shardsIts.size()),
+                searchPhaseController.newSearchPhaseResults(task.getProgressListener(), request, shardsIts.size()),//todo  [请求跟踪 8.17] 根据分片数量，先要初始化一个承接分片请求结果的类数组的数据结构，暂且称之为 rusult 承接器
                 request.getMaxConcurrentShardRequests(), clusters);
         this.topDocsSize = getTopDocsSize(request);
         this.trackTotalHitsUpTo = request.resolveTrackTotalHitsUpTo();
@@ -76,7 +76,7 @@ class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<SearchPh
     protected void executePhaseOnShard(final SearchShardIterator shardIt, final ShardRouting shard,
                                        final SearchActionListener<SearchPhaseResult> listener) {
         ShardSearchRequest request = rewriteShardSearchRequest(super.buildShardSearchRequest(shardIt));
-        getSearchTransport().sendExecuteQuery(getConnection(shardIt.getClusterAlias(), shard.currentNodeId()),
+        getSearchTransport().sendExecuteQuery(getConnection(shardIt.getClusterAlias(), shard.currentNodeId()),//todo [请求跟踪 8.15] 获取 SearchTransportService 进行远程请求调用，发送远程搜索请求，这后面的是 ttansport 和 netty 层面的逻辑，暂时跳过了
             request, getTask(), listener);
     }
 
@@ -107,7 +107,7 @@ class SearchQueryThenFetchAsyncAction extends AbstractSearchAsyncAction<SearchPh
 
     @Override
     protected SearchPhase getNextPhase(final SearchPhaseResults<SearchPhaseResult> results, final SearchPhaseContext context) {
-        return new FetchSearchPhase(results, searchPhaseController, context, clusterState());
+        return new FetchSearchPhase(results, searchPhaseController, context, clusterState());//todo  [请求跟踪 8.21] 构造 FetchSearchPhase 对象
     }
 
     private ShardSearchRequest rewriteShardSearchRequest(ShardSearchRequest request) {

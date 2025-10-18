@@ -159,7 +159,7 @@ final class FetchSearchPhase extends SearchPhase {
                             searchShardTarget.getNodeId());
                         ShardFetchSearchRequest fetchSearchRequest = createFetchRequest(queryResult.queryResult().getContextId(), i, entry,
                             lastEmittedDocPerShard, searchShardTarget.getOriginalIndices());
-                        executeFetch(i, searchShardTarget, counter, fetchSearchRequest, queryResult.queryResult(),
+                        executeFetch(i, searchShardTarget, counter, fetchSearchRequest, queryResult.queryResult(),//todo [请求跟踪 8.22] 正式执行 fetch 操作
                             connection);
                     }
                 }
@@ -177,7 +177,7 @@ final class FetchSearchPhase extends SearchPhase {
                               final CountedCollector<FetchSearchResult> counter,
                               final ShardFetchSearchRequest fetchSearchRequest, final QuerySearchResult querySearchResult,
                               final Transport.Connection connection) {
-        context.getSearchTransport().sendExecuteFetch(connection, fetchSearchRequest, context.getTask(),
+        context.getSearchTransport().sendExecuteFetch(connection, fetchSearchRequest, context.getTask(),//todo [请求跟踪8.23]很显然，fetch 操作也依然需要 TransportService，因为也是分发给各个分片进行详情填充，但是这次的 id 的量比较少，数据量没有那么大，属性数据量很大
             new SearchActionListener<FetchSearchResult>(shardTarget, shardIndex) {
                 @Override
                 public void innerOnResponse(FetchSearchResult result) {
