@@ -20,7 +20,7 @@ repositories {
       artifact()
     }
   }
-  jcenter()
+  mavenCentral()
 }
 
 configurations.create("forbiddenApisCliJar")

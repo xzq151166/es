@@ -256,7 +256,7 @@ class BuildPlugin implements Plugin<Project> {
             // such that we don't have to pass hardcoded files to gradle
             repos.mavenLocal()
         }
-        repos.jcenter()
+        repos.mavenCentral()
         repos.ivy { IvyArtifactRepository repo ->
             repo.name = 'elasticsearch'
             repo.url = 'https://artifacts.elastic.co/downloads'

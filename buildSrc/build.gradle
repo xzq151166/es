@@ -96,7 +96,24 @@ javadoc {
  *****************************************************************************/
 
 repositories {
-  jcenter()
+  // Try Aliyun mirror first (may have JCenter cache)
+  maven {
+    url = uri('https://maven.aliyun.com/repository/public')
+  }
+  maven {
+    url = uri('https://maven.aliyun.com/repository/jcenter')
+  }
+  mavenCentral()
+  gradlePluginPortal()
+  maven {
+    url = uri('https://plugins.gradle.org/m2/')
+  }
+  maven {
+    url = uri('https://jitpack.io')
+  }
+  maven {
+    url = uri('https://oss.sonatype.org/content/repositories/releases')
+  }
 }
 
 dependencies {
